@@ -1,0 +1,2 @@
+import { apiContext, json, safeFailure } from "@/lib/api";
+export async function GET() { const context = await apiContext("billing_usage", false); if ("error" in context) return context.error; try { const { data, error } = await context.supabase.from("usage_cycles").select("cycle_start,cycle_end,exported_rows,ai_mappings_used").eq("user_id", context.user.id).order("cycle_start", { ascending: false }).limit(1).maybeSingle(); if (error) throw error; return json({ usage: data }); } catch (error) { return safeFailure(error, context.requestId); } }

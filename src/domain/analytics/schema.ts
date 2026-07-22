@@ -1,0 +1,6 @@
+import { z } from "zod";
+export const datasetCreateSchema = z.object({ name: z.string().trim().min(1).max(80), templateId: z.string().uuid(), rowCount: z.number().int().positive().max(2_000_000), estimatedBytes: z.number().int().positive().max(1_000_000_000), explicitConsent: z.literal(true) }).strict();
+export const analyticsRowSchema = z.object({ rowNumber: z.number().int().positive(), normalizedPhoneHash: z.string().regex(/^[a-f0-9]{64}$/).optional(), normalizedEmailHash: z.string().regex(/^[a-f0-9]{64}$/).optional(), dedupeHash: z.string().regex(/^[a-f0-9]{64}$/).optional(), eventDate: z.string().datetime().optional(), sourceText: z.string().max(120).optional(), rowPayload: z.record(z.string(), z.union([z.string().max(2_000), z.number(), z.boolean(), z.null()])), payloadBytes: z.number().int().nonnegative().max(64_000) }).strict();
+export const analyticsBatchSchema = z.object({ batchIndex: z.number().int().nonnegative(), rows: z.array(analyticsRowSchema).min(1).max(1_000) }).strict();
+export const retentionSchema = z.object({ retentionDays: z.number().int().min(1).max(3650) }).strict();
+export function estimateAnalyticsOverage(rowCount: number) { const extra = Math.max(0, rowCount - 100_000); return Math.ceil(extra / 10_000) * 49; }

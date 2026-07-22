@@ -1,0 +1,7 @@
+import { z } from "zod";
+import { apiContext, json, parseBody, safeFailure } from "@/lib/api";
+import { templateColumnSchema } from "@/domain/templates/schema";
+import { DEFAULT_TEMPLATE } from "@/domain/templates/default-template";
+const createSchema = z.object({ name: z.string().trim().min(1).max(80), columns: z.array(templateColumnSchema.omit({ id: true })).min(1).max(100) }).strict();
+export async function GET() { const context = await apiContext("templates", false); if ("error" in context) return context.error; try { const { data, error } = await context.supabase.from("templates").select("id,name,is_default,created_at,template_columns(*)").or(`user_id.eq.${context.user.id},is_default.eq.true`).order("created_at"); if (error) throw error; return json({ templates: [DEFAULT_TEMPLATE, ...(data ?? [])] }); } catch (error) { return safeFailure(error, context.requestId); } }
+export async function POST(request: Request) { const context = await apiContext("template_create"); if ("error" in context) return context.error; try { const input = await parseBody(request, createSchema); const { data, error } = await context.supabase.rpc("create_template", { p_name: input.name, p_columns: input.columns }); if (error) { if (error.code === "P0001") return json({ error: { code: "TEMPLATE_QUOTA_EXCEEDED", message: "Your custom template allowance is full.", requestId: context.requestId } }, 403); throw error; } return json({ template: data }, 201); } catch (error) { return safeFailure(error, context.requestId); } }

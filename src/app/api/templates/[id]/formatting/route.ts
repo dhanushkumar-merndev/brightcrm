@@ -1,0 +1,5 @@
+import { z } from "zod";
+import { formattingCodeSchema } from "@/domain/templates/schema";
+import { apiContext, json, parseBody, safeFailure } from "@/lib/api";
+const schema = z.object({ name: z.string().trim().min(1).max(80).optional(), columns: z.array(z.object({ id: z.string().uuid(), formattingCodes: z.array(formattingCodeSchema), aliases: z.array(z.string().trim().min(1).max(80)).max(30), dedupeEligible: z.boolean() }).strict()).max(100) }).strict();
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) { const context = await apiContext("template_formatting"); if ("error" in context) return context.error; try { const { id } = await params; z.string().uuid().parse(id); const input = await parseBody(request, schema); const { data, error } = await context.supabase.rpc("update_template_formatting", { p_template_id: id, p_patch: input }); if (error) { if (error.code === "PGRST116") return json({ error: { code: "NOT_FOUND", message: "Template not found.", requestId: context.requestId } }, 404); throw error; } return json({ template: data }); } catch (error) { return safeFailure(error, context.requestId); } }

@@ -1,0 +1,1 @@
+export const queryKeys = { entitlements: ["account", "entitlements"] as const, usage: ["billing", "usage"] as const, templates: ["templates", "metadata"] as const, analytics: (id?: string) => ["analytics", id ?? "list"] as const, publicConfig: ["config", "public"] as const };

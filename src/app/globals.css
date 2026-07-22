@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #172033;
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --primary: #1967d2;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf2ff;
+  --secondary-foreground: #134a96;
+  --muted: #eef2f7;
+  --muted-foreground: #5c667a;
+  --accent: #f7e928;
+  --border: #dce3ed;
+  --success: #16845b;
+  --danger: #c73a4a;
+  --ring: #4c8fe9;
+  --radius: 1rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #f8fafc;
+  --card: #050505;
+  --card-foreground: #f8fafc;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #0a1628;
+  --secondary-foreground: #bfdbfe;
+  --muted: #0a0a0a;
+  --muted-foreground: #a1a1aa;
+  --accent: #2563eb;
+  --border: #1d293d;
+  --success: #34d399;
+  --danger: #fb7185;
+  --ring: #60a5fa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* { border-color: var(--border); }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-geist-sans), system-ui, sans-serif; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--ring) 70%, transparent); outline-offset: 3px; }
+.container-shell { width: min(100% - 2rem, 1180px); margin-inline: auto; }
+.safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.text-balance { text-wrap: balance; }
+.surface { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.frost-card {
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, var(--primary) 15%);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+}
+.glow-subtle {
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.subtle-grid { background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px); background-size: 36px 36px; }
+.glass-nav {
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--foreground) 7%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+@keyframes marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-33.333%, 0, 0); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover,
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 9999; }
+::view-transition-old(root) { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .glass-nav,
+  .frost-card {
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .backdrop-blur,
+  .backdrop-blur-sm,
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }

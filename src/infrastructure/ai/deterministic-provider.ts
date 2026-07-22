@@ -1,0 +1,4 @@
+import type { AiMappingProvider } from "@/application/ports";
+import type { AiMappingRequest } from "@/application/services/ai-mapping";
+import { normalizeHeader } from "@/lib/masking";
+export class DeterministicMappingProvider implements AiMappingProvider { async suggest(request: AiMappingRequest) { const keys = new Set(request.destinationFields.map((field) => field.key)); const used = new Set<string>(); return request.columns.flatMap((column) => { const normalized = normalizeHeader(column.header).replaceAll(" ", "_"); const hint = column.aliasHints.map(normalizeHeader).map((value) => value.replaceAll(" ", "_")).find((value) => keys.has(value) && !used.has(value)); const destinationKey = keys.has(normalized) ? normalized : hint; if (!destinationKey || used.has(destinationKey)) return []; used.add(destinationKey); return [{ sourceHeader: column.header, destinationKey, confidence: 0.76, manualReview: true }]; }); } }

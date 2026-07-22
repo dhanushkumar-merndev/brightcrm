@@ -1,0 +1,2 @@
+-- The production migration seeds the server-controlled plan catalog.
+-- Add local-only test users through Supabase Auth tooling; never place credentials here.
