@@ -12,6 +12,7 @@ export const aiMappingRequestSchema = z.object({
   }).strict()).min(1).max(PROCESSING_SAFETY.maxAiColumns),
   destinationFields: z.array(z.object({
     key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    label: z.string().trim().min(1).max(80),
     type: z.string().min(1),
     required: z.boolean(),
   }).strict()).min(1).max(PROCESSING_SAFETY.maxAiColumns),

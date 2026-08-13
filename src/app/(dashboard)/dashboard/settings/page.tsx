@@ -1,1 +1,30 @@
-import { ShieldCheck } from "lucide-react"; import { Badge } from "@/components/ui/badge"; import { Card, CardContent } from "@/components/ui/card"; export default function Page(){return <div className="mx-auto max-w-4xl"><Badge>Account controls</Badge><h1 className="mt-3 text-3xl font-extrabold">Settings</h1><Card className="mt-8"><CardContent className="pt-6"><ShieldCheck className="size-7 text-success"/><h2 className="mt-4 font-bold">Local privacy defaults</h2><dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Original file storage</dt><dd className="mt-1 font-semibold">Never</dd></div><div><dt className="text-muted-foreground">Recovery expiry</dt><dd className="mt-1 font-semibold">24 hours</dd></div><div><dt className="text-muted-foreground">AI mapping</dt><dd className="mt-1 font-semibold">Optional</dd></div><div><dt className="text-muted-foreground">Analytics save</dt><dd className="mt-1 font-semibold">Explicit confirmation only</dd></div></dl></CardContent></Card></div>}
+import { Settings, ShieldCheck } from "lucide-react";
+import { SettingsDangerZone } from "@/components/dashboard/settings-danger-zone";
+
+export default function SettingsPage() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-8 pb-10">
+      <div className="space-y-2 border-b border-border/60 pb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary shadow-xs">
+          <Settings className="size-3.5" aria-hidden="true" />
+          <span>Account Controls</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">
+          Workspace Settings
+        </h1>
+        <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
+          Clear this browser’s local processing data or permanently delete your Bright CRM account.
+        </p>
+      </div>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-sm text-muted-foreground">
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+        <p>
+          Your original files are not stored by Bright CRM. Account deletion only removes account metadata and any cleaned Analytics data you explicitly saved.
+        </p>
+      </div>
+
+      <SettingsDangerZone />
+    </div>
+  );
+}

@@ -28,7 +28,7 @@ export class GroqMappingProvider implements AiMappingProvider {
         messages: [
           {
             role: "system",
-            content: "Map normalized spreadsheet column metadata to destination fields. Input contains masked patterns only, never raw values. Use each source and destination at most once. Omit mappings that are not plausible. Set manualReview to true whenever confidence is below 0.85. Return only the requested JSON schema.",
+            content: "Map normalized spreadsheet column metadata to destination template fields using the header, inferred primitive type, masked sample patterns, and destination labels. Input contains masked patterns only, never raw values. Use each source and destination at most once. Destination key source means lead platform or channel, for example Instagram, FB, website, referral, or Google Ads; do not map campaign or ad name columns to source unless a campaign destination field exists. Omit mappings that are not plausible. Set manualReview to true whenever confidence is below 0.85. Return only the requested JSON schema.",
           },
           { role: "user", content: JSON.stringify(request) },
         ],

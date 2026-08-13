@@ -23,7 +23,6 @@ const MAPPING_ROWS = [
   { source: "Customer Name", destination: "name", tag: "Trim & Capitalize" },
   { source: "Mobile Number", destination: "mobile", tag: "+91 Formatted" },
   { source: "Email Address", destination: "email", tag: "Validated" },
-  { source: "Lead Created Date", destination: "created_at", tag: "ISO 8601 Date" },
 ] as const;
 
 export function MappingDemo() {
@@ -45,9 +44,9 @@ export function MappingDemo() {
       )}
 
       {/* Main Glassmorphic Demo Window */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-lg sm:rounded-3xl lg:shadow-xl">
+      <div className="relative flex flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xl sm:rounded-[32px] lg:shadow-2xl">
         {/* Header bar */}
-        <div className="flex items-center justify-between border-b border-border/60 bg-card/90 px-5 py-3.5 sm:px-6">
+        <div className="flex items-center justify-between border-b border-border/60 bg-card/90 px-6 py-4 sm:px-7">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="size-2.5 rounded-full bg-[#FF5F56] border border-black/10 inline-block" />
@@ -61,36 +60,36 @@ export function MappingDemo() {
               </div>
               <div>
                 <p className="font-bold text-xs sm:text-sm text-foreground">AI Column Mapping</p>
-                <p className="text-[11px] text-muted-foreground">4 columns mapped automatically</p>
+                <p className="text-[11px] text-muted-foreground">3 columns mapped automatically</p>
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary shadow-xs">
+          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary shadow-xs">
             <Sparkles className="size-3 text-primary" aria-hidden="true" />
             Safe AI
           </span>
         </div>
 
         {/* Mapped Rows */}
-        <CardContent className="space-y-3 p-5 sm:p-6 bg-card/40">
+        <CardContent className="space-y-3.5 p-6 sm:p-7 bg-card/40">
           {MAPPING_ROWS.map((row, index) => (
             <div
               key={row.source}
-              className="group relative flex flex-col gap-2 rounded-2xl border border-border/60 bg-card/90 p-3.5 text-xs shadow-xs transition-colors duration-200 hover:border-primary/40 sm:text-sm lg:hover:shadow-md"
+              className="group relative flex flex-col gap-2 rounded-2xl border border-border/60 bg-card/90 p-4 text-xs shadow-xs transition-colors duration-200 hover:border-primary/40 sm:text-sm lg:hover:shadow-md"
             >
               <div className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2.5">
                 <span className="truncate font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
                   {row.source}
                 </span>
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/60" />
+                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground/60" />
                 <strong className="truncate font-bold text-foreground">{row.destination}</strong>
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
                   <Check aria-label="Mapped" className="size-3 stroke-[3]" />
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-1 border-t border-border/40 text-[11px]">
-                <span className="font-semibold text-primary/90 bg-primary/10 px-2 py-0.5 rounded-md border border-primary/15">
+              <div className="flex items-center justify-between pt-1.5 border-t border-border/40 text-[11px]">
+                <span className="font-semibold text-primary/90 bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/15">
                   {row.tag}
                 </span>
                 <span className="font-bold text-emerald-500">
@@ -102,12 +101,12 @@ export function MappingDemo() {
         </CardContent>
 
         {/* Footer bar */}
-        <div className="flex items-center justify-between border-t border-border/60 bg-card/90 px-6 py-3.5 text-xs sm:text-sm font-medium">
+        <div className="flex items-center justify-between border-t border-border/60 bg-card/90 px-6 py-4 text-xs sm:text-sm font-medium">
           <span className="flex items-center gap-2 text-muted-foreground">
             <ShieldCheck aria-hidden="true" className="size-4 text-emerald-400" />
             Cleaned on your device
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/20">
             <Zap className="size-3 text-emerald-400 fill-emerald-400" />
             96% confidence
           </span>

@@ -1,5 +1,5 @@
 import { aiMappingRequestSchema, validateAiSuggestions } from "./ai-schema";
-const request = { columns: [{ header: "mobile number", inferredType: "text", samples: ["PHONE_10_DIGITS"], aliasHints: ["mobile"] }], destinationFields: [{ key: "mobile", type: "phone", required: true }] };
+const request = { columns: [{ header: "mobile number", inferredType: "text", samples: ["PHONE_10_DIGITS"], aliasHints: ["mobile"] }], destinationFields: [{ key: "mobile", label: "Mobile", type: "phone", required: true }] };
 describe("AI boundary", () => {
   it("accepts masked schema metadata", () => expect(aiMappingRequestSchema.parse(request)).toEqual(request));
   it("rejects unmasked values, unknown keys, and too many samples", () => {

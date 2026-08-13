@@ -10,17 +10,17 @@ import {
   LoaderCircle,
   Pause,
   Play,
-  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
 import { initialBatchSize } from "@/config/processing-safety";
 import { DEFAULT_TEMPLATE } from "@/domain/templates/default-template";
-import { deterministicMappings, transition, type ColumnMapping, type ProcessingStatus } from "@/domain/processing/engine";
+import { transition, type ColumnMapping, type ProcessingStatus } from "@/domain/processing/engine";
 import { normalizeHeader } from "@/lib/masking";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchUsageSnapshot, useUsageStore } from "@/lib/usage-store";
+import { ReviewPreviewTable } from "./review-preview-table";
 import type { InspectionResult, ProcessResult, WorkerResult } from "@/workers/protocol";
 
 type State = {
@@ -45,6 +45,11 @@ type AiResponse = {
   mode: "groq_masked" | "safe_deterministic_fallback";
   manualMappingAvailable: true;
 };
+type ReservationResponse = {
+  remaining?: number | null;
+  reused?: boolean;
+  usage?: Parameters<ReturnType<typeof useUsageStore.getState>["hydrate"]>[0];
+};
 
 function reducer(state: State, action: Action): State {
   try {
@@ -59,9 +64,10 @@ function fileFingerprint(file: File) {
 }
 
 function safeAliasHints(header: string) {
+  const normalizedHeader = normalizeHeader(header);
   return DEFAULT_TEMPLATE.columns.flatMap((column) => {
     const knownNames = [column.key, column.label, ...column.aliases].map(normalizeHeader);
-    return knownNames.includes(header) ? [column.key] : [];
+    return knownNames.includes(normalizedHeader) ? [column.key] : [];
   });
 }
 
@@ -89,6 +95,8 @@ export function ProcessWorkspace() {
   const [aiState, setAiState] = useState<AiState>("idle");
   const [aiNotice, setAiNotice] = useState<string>();
   const [aiDetails, setAiDetails] = useState<Record<string, AiSuggestion>>({});
+  const applyReservation = useUsageStore((store) => store.applyReservation);
+  const hydrateUsage = useUsageStore((store) => store.hydrate);
   const fileRef = useRef<File | undefined>(undefined);
   const workerRef = useRef<Worker | undefined>(undefined);
   const downloadUrl = useRef<string | undefined>(undefined);
@@ -114,7 +122,7 @@ export function ProcessWorkspace() {
     workerRef.current = worker;
     worker.onmessage = ({ data }: MessageEvent<WorkerResult>) => {
       if (data.kind === "INSPECTED") {
-        setMappings(deterministicMappings(data.headers, DEFAULT_TEMPLATE.columns));
+        setMappings([]);
         dispatch({ status: "ready", patch: { inspection: data } });
         worker.terminate();
       } else if (data.kind === "FAILED") {
@@ -145,6 +153,7 @@ export function ProcessWorkspace() {
           })),
           destinationFields: DEFAULT_TEMPLATE.columns.map((column) => ({
             key: column.key,
+            label: column.label,
             type: column.type,
             required: column.required,
           })),
@@ -160,7 +169,7 @@ export function ProcessWorkspace() {
       });
       const usedSources = new Set<string>();
       const usedDestinations = new Set<string>();
-      const merged = [...suggestedMappings, ...deterministicMappings(inspection.headers, DEFAULT_TEMPLATE.columns)].filter((mapping) => {
+      const merged = suggestedMappings.filter((mapping) => {
         if (usedSources.has(mapping.source) || usedDestinations.has(mapping.destination)) return false;
         usedSources.add(mapping.source);
         usedDestinations.add(mapping.destination);
@@ -257,6 +266,14 @@ export function ProcessWorkspace() {
       dispatch({ status: "reviewing", patch: { error: response.status === 402 ? "This export exceeds the remaining allowance." : "The export reservation could not be completed." } });
       return;
     }
+    const reservation = await response.json() as ReservationResponse;
+    applyReservation({ rowCount: count, remaining: reservation.remaining, reused: reservation.reused });
+    if (reservation.usage) {
+      hydrateUsage(reservation.usage);
+    } else {
+      const latestUsage = await fetchUsageSnapshot();
+      if (latestUsage) hydrateUsage(latestUsage);
+    }
     dispatch({ status: "exporting" });
     const worker = new Worker(new URL("../../workers/exporter.worker.ts", import.meta.url));
     workerRef.current = worker;
@@ -279,23 +296,36 @@ export function ProcessWorkspace() {
   const active = ["processing", "checkpointing"].includes(state.status);
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <div>
-        <Badge><ShieldCheck className="mr-1 size-3" />Local processing</Badge>
-        <h1 className="mt-3 text-3xl font-extrabold">Process a spreadsheet</h1>
-        <p className="mt-2 text-muted-foreground">Inspect first, approve mappings, then clean and export on this device.</p>
-      </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6 sm:space-y-8 pb-10">
 
       {state.status === "idle" && (
-        <Card className="mt-8 border-dashed">
-          <CardContent className="py-14 text-center">
-            <FileSpreadsheet className="mx-auto size-10 text-primary" />
-            <h2 className="mt-5 text-xl font-bold">Choose a supported file</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">CSV, TSV, TXT, XLSX, XLS, or ODS. Choosing a file starts inspection only—not full processing.</p>
-            <label className="mt-6 inline-flex min-h-12 cursor-pointer items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">
-              Choose file
-              <input className="sr-only" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" onChange={(event) => inspect(event.target.files?.[0])} />
-            </label>
+        <Card className="border-2 border-dashed border-border/80 bg-card shadow-2xs rounded-2xl overflow-hidden">
+          <CardContent className="py-12 sm:py-16 text-center space-y-6">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-2xs">
+              <FileSpreadsheet className="size-7" aria-hidden="true" />
+            </div>
+
+            <div className="space-y-2 max-w-md mx-auto">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Choose a supported file</h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Supports CSV, TSV, TXT, XLSX, XLS, or ODS. Selecting a file starts local inspection only—no data is uploaded to any server.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span className="rounded-lg bg-muted px-3 py-1 border border-border/60">CSV</span>
+              <span className="rounded-lg bg-muted px-3 py-1 border border-border/60">XLSX</span>
+              <span className="rounded-lg bg-muted px-3 py-1 border border-border/60">TSV</span>
+              <span className="rounded-lg bg-muted px-3 py-1 border border-border/60">TXT</span>
+              <span className="rounded-lg bg-muted px-3 py-1 border border-border/60">ODS</span>
+            </div>
+
+            <div className="pt-2">
+              <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-primary px-7 text-sm font-bold text-primary-foreground shadow-xs transition-transform hover:scale-[1.01] active:scale-[0.99]">
+                <span>Choose file</span>
+                <input className="sr-only" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" onChange={(event) => inspect(event.target.files?.[0])} />
+              </label>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -368,7 +398,26 @@ export function ProcessWorkspace() {
       {state.status === "reviewing" && state.result && (
         <div className="mt-8 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(state.result.counts).map(([key, value]) => <Card key={key}><CardContent className="pt-6"><p className="text-sm capitalize text-muted-foreground">{key}</p><p className="mt-2 text-2xl font-extrabold">{value.toLocaleString("en-IN")}</p></CardContent></Card>)}</div>
-          <Card><CardHeader><CardTitle>Bounded preview</CardTitle></CardHeader><CardContent><div className="overflow-auto" data-lenis-prevent><table className="min-w-full text-left text-sm"><thead><tr>{DEFAULT_TEMPLATE.columns.map((column) => <th className="border-b p-3" key={column.key}>{column.label}</th>)}</tr></thead><tbody>{state.result.preview.map((row, index) => <tr key={index}>{DEFAULT_TEMPLATE.columns.map((column) => <td className="max-w-48 truncate border-b p-3" key={column.key}>{row[column.key]}</td>)}</tr>)}</tbody></table></div><div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end"><label className="text-sm">Format <select value={format} onChange={(event) => setFormat(event.target.value as "csv" | "xlsx")} className="ml-2 min-h-11 rounded-lg border bg-background px-3"><option value="csv">CSV</option><option value="xlsx">XLSX</option></select></label><Button onClick={exportFile} disabled={!state.result.counts.good}><Download className="size-4" />Reserve and export {state.result.counts.good.toLocaleString("en-IN")} good rows</Button></div>{state.error && <p role="alert" className="mt-4 text-sm text-danger">{state.error}</p>}</CardContent></Card>
+          <Card>
+            <CardHeader><CardTitle>Review rows by status</CardTitle></CardHeader>
+            <CardContent>
+              <ReviewPreviewTable result={state.result} columns={DEFAULT_TEMPLATE.columns} />
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                <label className="text-sm font-semibold">
+                  Format
+                  <select value={format} onChange={(event) => setFormat(event.target.value as "csv" | "xlsx")} className="ml-2 min-h-11 rounded-lg border bg-background px-3" data-lenis-prevent>
+                    <option value="csv">CSV</option>
+                    <option value="xlsx">XLSX</option>
+                  </select>
+                </label>
+                <Button onClick={exportFile} disabled={!state.result.counts.good}>
+                  <Download className="size-4" />
+                  Reserve and export {state.result.counts.good.toLocaleString("en-IN")} good rows
+                </Button>
+              </div>
+              {state.error && <p role="alert" className="mt-4 text-sm text-danger">{state.error}</p>}
+            </CardContent>
+          </Card>
         </div>
       )}
 

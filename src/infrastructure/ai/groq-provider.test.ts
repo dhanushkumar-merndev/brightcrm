@@ -2,7 +2,7 @@ import { GroqMappingProvider } from "./groq-provider";
 
 const request = {
   columns: [{ header: "mobile number", inferredType: "text" as const, samples: ["PHONE_10_DIGITS"], aliasHints: ["mobile"] }],
-  destinationFields: [{ key: "mobile", type: "phone", required: true }],
+  destinationFields: [{ key: "mobile", label: "Mobile", type: "phone", required: true }],
 };
 
 describe("Groq mapping provider", () => {

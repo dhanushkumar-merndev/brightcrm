@@ -18,9 +18,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!supabase) redirect("/login?error=configuration");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: entitlements } = await supabase.rpc("get_my_entitlements");
   return (
     <QueryProvider>
       <DashboardShell
+        initialUsage={entitlements ?? undefined}
         account={{
           displayName: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "Account",
           email: user.email ?? "",

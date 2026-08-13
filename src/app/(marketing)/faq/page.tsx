@@ -134,7 +134,7 @@ export default function FaqPage() {
         </motion.div>
 
         {/* Categorized Accordion Sections */}
-        <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
+        <div className="w-full space-y-3 sm:space-y-4">
           {categoriesToRender.length > 0 ? (
             categoriesToRender.map((category, idx) => {
               const Icon = CATEGORY_ICONS[category.id];

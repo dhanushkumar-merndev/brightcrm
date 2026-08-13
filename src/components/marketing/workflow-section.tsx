@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   FileSearch,
   WandSparkles,
@@ -41,34 +41,37 @@ const WORKFLOW_STEPS = [
       "Local file integrity & safe format verification",
     ],
     visualDemo: (
-      <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+      <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-sm">
         <div className="flex items-center justify-between border-b border-border/40 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
-              <FileSpreadsheet className="size-4" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+              <FileSpreadsheet className="size-5" />
             </div>
             <div>
               <p className="font-bold text-xs sm:text-sm text-foreground">q3_leads_dataset.xlsx</p>
-              <p className="text-[11px] text-muted-foreground">Sheet 1 • 2.4 MB</p>
+              <p className="text-[11px] text-muted-foreground">Sheet 1 · 2.4 MB · 14,250 rows</p>
             </div>
           </div>
-          <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+          <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
             Parsed Locally
           </span>
         </div>
         <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
-          <div className="rounded-xl border border-border/50 bg-background/60 p-2.5 sm:p-3">
+          <div className="rounded-xl border border-border/50 bg-background/80 p-3">
             <p className="text-muted-foreground text-[11px]">Total Rows</p>
             <p className="text-sm sm:text-base font-extrabold text-foreground mt-0.5">14,250</p>
           </div>
-          <div className="rounded-xl border border-border/50 bg-background/60 p-2.5 sm:p-3">
-            <p className="text-muted-foreground text-[11px]">Detected Columns</p>
+          <div className="rounded-xl border border-border/50 bg-background/80 p-3">
+            <p className="text-muted-foreground text-[11px]">Columns</p>
             <p className="text-sm sm:text-base font-extrabold text-foreground mt-0.5">12</p>
           </div>
-          <div className="rounded-xl border border-border/50 bg-background/60 p-2.5 sm:p-3">
-            <p className="text-muted-foreground text-[11px]">File Format</p>
+          <div className="rounded-xl border border-border/50 bg-background/80 p-3">
+            <p className="text-muted-foreground text-[11px]">Format</p>
             <p className="text-sm sm:text-base font-extrabold text-primary mt-0.5">XLSX</p>
           </div>
+        </div>
+        <div className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-2.5 text-center text-xs font-semibold text-primary">
+          Local File Integrity Verified · Zero Remote Storage
         </div>
       </div>
     ),
@@ -87,7 +90,7 @@ const WORKFLOW_STEPS = [
       "Manual override always available",
     ],
     visualDemo: (
-      <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+      <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-sm">
         <div className="flex items-center justify-between pb-1">
           <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Source Header</span>
           <span className="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
@@ -98,11 +101,14 @@ const WORKFLOW_STEPS = [
           { source: "Full Name", target: "name" },
           { source: "Contact Phone", target: "mobile" },
           { source: "Email Address", target: "email" },
+          { source: "Lead Created Date", target: "created_at" },
         ].map((item) => (
-          <div key={item.source} className="flex items-center justify-between rounded-xl border border-border/50 bg-background/60 px-3.5 py-2.5 text-xs">
-            <span className="font-medium text-foreground truncate max-w-[110px] sm:max-w-none">{item.source}</span>
-            <ArrowRight className="size-3.5 text-primary shrink-0 mx-1" />
-            <span className="font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-md border border-primary/20 shrink-0">{item.target}</span>
+          <div key={item.source} className="flex items-center justify-between rounded-xl border border-border/50 bg-background/80 px-3.5 py-2.5 text-xs">
+            <span className="font-medium text-foreground truncate max-w-[100px] sm:max-w-none">{item.source}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <ArrowRight className="size-3 text-primary" />
+              <span className="font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-md border border-primary/20">{item.target}</span>
+            </div>
           </div>
         ))}
       </div>
@@ -122,21 +128,34 @@ const WORKFLOW_STEPS = [
       "Safe memory management & crash protection",
     ],
     visualDemo: (
-      <div className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 shadow-sm sm:p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 shrink-0">
-            <Shield className="size-5" />
+      <div className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 shrink-0">
+              <Shield className="size-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-foreground">Device Isolation Active</p>
+              <p className="text-xs text-muted-foreground">Client Web Worker Execution</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-bold text-foreground">Device Isolation Active</p>
-            <p className="text-xs text-muted-foreground">Processed inside client Web Worker</p>
+          <span className="size-2.5 rounded-full bg-emerald-400 animate-pulse" />
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="rounded-xl border border-emerald-500/20 bg-background/80 p-2.5 text-center">
+            <p className="text-[11px] text-muted-foreground">Cloud Storage</p>
+            <p className="text-xs font-bold text-emerald-500 mt-0.5">0 Bytes Uploaded</p>
+          </div>
+          <div className="rounded-xl border border-emerald-500/20 bg-background/80 p-2.5 text-center">
+            <p className="text-[11px] text-muted-foreground">Privacy Engine</p>
+            <p className="text-xs font-bold text-foreground mt-0.5">Web Worker Active</p>
           </div>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-emerald-500/20 bg-background/70 p-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-          <span className="flex items-center gap-1.5 truncate">
-            <CheckCircle2 className="size-4 shrink-0" /> 0 Bytes Uploaded
+        <div className="flex items-center justify-between rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="size-4 shrink-0" /> Local Browser Session
           </span>
-          <span className="text-muted-foreground font-normal shrink-0">Private & Local</span>
+          <span className="font-bold text-emerald-500">100% Private</span>
         </div>
       </div>
     ),
@@ -155,20 +174,29 @@ const WORKFLOW_STEPS = [
       "Re-validate with one click",
     ],
     visualDemo: (
-      <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
-        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Quality Audit Summary</p>
+      <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-sm">
+        <div className="flex items-center justify-between pb-1">
+          <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Quality Audit Summary</span>
+          <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">14,250 Total Rows</span>
+        </div>
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">✓ Valid Records</span>
-            <span className="font-bold text-foreground">13,980 rows</span>
+          <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <CheckCircle2 className="size-4" /> Valid Records
+            </span>
+            <span className="font-extrabold text-foreground">13,980 rows</span>
           </div>
-          <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <span className="font-semibold text-amber-600 dark:text-amber-400">! Duplicates</span>
-            <span className="font-bold text-foreground">240 rows</span>
+          <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <Sliders className="size-4" /> Duplicates Flagged
+            </span>
+            <span className="font-extrabold text-foreground">240 rows</span>
           </div>
-          <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <span className="font-semibold text-rose-600 dark:text-rose-400">✕ Skipped</span>
-            <span className="font-bold text-foreground">30 rows</span>
+          <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+            <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <FileSearch className="size-4" /> Malformed / Skipped
+            </span>
+            <span className="font-extrabold text-foreground">30 rows</span>
           </div>
         </div>
       </div>
@@ -188,39 +216,71 @@ const WORKFLOW_STEPS = [
       "Zero file retention on remote servers",
     ],
     visualDemo: (
-      <div className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 shadow-sm sm:p-6">
+      <div className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5 shadow-sm">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
               <FileCheck2 className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground truncate max-w-[150px] sm:max-w-none">crm_ready_export.xlsx</p>
-              <p className="text-xs text-muted-foreground">13,980 clean rows ready</p>
+              <p className="text-sm font-bold text-foreground">crm_ready_export.xlsx</p>
+              <p className="text-xs text-muted-foreground">13,980 clean CRM rows</p>
             </div>
           </div>
+          <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-primary border border-primary/25">
+            Permit Signed
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex-1 rounded-xl bg-primary px-3 py-2.5 text-center text-xs font-bold text-primary-foreground shadow-md">
+        <div className="flex items-center gap-2 pt-1">
+          <div className="flex-1 rounded-xl bg-primary px-3 py-3 text-center text-xs font-bold text-primary-foreground shadow-md">
             Download .XLSX
           </div>
-          <div className="rounded-xl border border-border bg-card px-3 py-2.5 text-center text-xs font-semibold text-foreground">
+          <div className="rounded-xl border border-border/80 bg-card px-3 py-3 text-center text-xs font-semibold text-foreground">
             Download .CSV
           </div>
         </div>
+        <p className="text-[11px] text-center text-muted-foreground font-medium">
+          Generated in local browser Blob memory
+        </p>
       </div>
     ),
   },
 ];
+
+const stepVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 36 : -36,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -36 : 36,
+    opacity: 0,
+  }),
+};
 
 export function WorkflowSection() {
   const shouldReduceMotion = useReducedMotion();
   const isLowEndDevice = useLowEndDevice();
   const useConstrainedMotion = shouldReduceMotion || isLowEndDevice;
   const [activeStep, setActiveStep] = React.useState(0);
+  const [resetToken, setResetToken] = React.useState(0);
+  const [direction, setDirection] = React.useState<number>(1);
   const [isVisible, setIsVisible] = React.useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = React.useState(true);
   const sectionRef = React.useRef<HTMLElement>(null);
+
+  const handleStepSelect = React.useCallback((targetStep: number) => {
+    setActiveStep((current) => {
+      if (targetStep === current) return current;
+      setDirection(targetStep > current ? 1 : -1);
+      return targetStep;
+    });
+    setResetToken((prev) => prev + 1);
+  }, []);
 
   React.useEffect(() => {
     const section = sectionRef.current;
@@ -250,16 +310,18 @@ export function WorkflowSection() {
     };
   }, []);
 
-  // Reliable Auto-rotation timer (never gets stuck when mouse hovers over section)
+  // Auto-rotation timer resets whenever step or resetToken changes
   React.useEffect(() => {
     if (useConstrainedMotion || !isVisible || !isDocumentVisible) return;
 
     const interval = setInterval(() => {
+      setDirection(1);
       setActiveStep((prev) => (prev + 1) % WORKFLOW_STEPS.length);
+      setResetToken((prev) => prev + 1);
     }, STEP_DURATION_MS);
 
     return () => clearInterval(interval);
-  }, [isDocumentVisible, isVisible, useConstrainedMotion]);
+  }, [resetToken, isDocumentVisible, isVisible, useConstrainedMotion]);
 
   const currentStep = WORKFLOW_STEPS[activeStep];
   const StepIcon = currentStep.icon;
@@ -295,7 +357,7 @@ export function WorkflowSection() {
               <button
                 key={step.id}
                 type="button"
-                onClick={() => setActiveStep(index)}
+                onClick={() => handleStepSelect(index)}
                 className={cn(
                   "relative overflow-hidden snap-center shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all duration-200",
                   isActive
@@ -306,7 +368,7 @@ export function WorkflowSection() {
                 {/* Blue Water Fill Progress Overlay Background */}
                 {isActive && !useConstrainedMotion && isVisible && (
                   <motion.div
-                    key={`mobile-progress-bg-${activeStep}`}
+                    key={`mobile-progress-bg-${activeStep}-${resetToken}`}
                     className="absolute inset-0 bg-primary/20 dark:bg-primary/30 pointer-events-none rounded-full"
                     initial={{ width: "0%" }}
                     animate={{ width: "100%" }}
@@ -349,7 +411,7 @@ export function WorkflowSection() {
                 <button
                   key={step.id}
                   type="button"
-                  onClick={() => setActiveStep(index)}
+                  onClick={() => handleStepSelect(index)}
                   className="group flex flex-col items-center space-y-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl py-1 transition-all"
                 >
                   {/* Step Circle Node with Animated Border Ring */}
@@ -371,7 +433,7 @@ export function WorkflowSection() {
                           className="text-primary/20"
                         />
                         <motion.circle
-                          key={`step-border-${activeStep}`}
+                          key={`step-border-${activeStep}-${resetToken}`}
                           cx="24"
                           cy="24"
                           r="21"
@@ -431,7 +493,7 @@ export function WorkflowSection() {
         </div>
 
         {/* macOS BROWSER WINDOW MOCKUP CONTAINER */}
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xl sm:rounded-3xl backdrop-blur-xl">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xl sm:rounded-3xl backdrop-blur-xl md:aspect-video">
           {/* macOS Window Header Bar */}
           <div className="flex items-center justify-between border-b border-border/60 bg-card/90 px-4 sm:px-6 py-3 select-none shrink-0">
             {/* Left Traffic Light Buttons */}
@@ -457,77 +519,84 @@ export function WorkflowSection() {
           </div>
 
           {/* Window Content Area */}
-          <div className="p-6 sm:p-8 lg:p-10 flex-1 overflow-hidden">
-            <motion.div
-              key={currentStep.id}
-              initial={useConstrainedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22 }}
-              className="grid gap-6 sm:gap-8 lg:grid-cols-12 items-center"
-            >
-              {/* Left Details Column */}
-              <div className="space-y-4 sm:space-y-5 lg:col-span-7">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                    Step {currentStep.stepNumber} of 05
-                  </span>
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {currentStep.subtitle}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="text-xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-3">
-                    <span className="flex size-8 sm:size-9 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/20 shrink-0">
-                      <StepIcon className="size-4 sm:size-5" />
-                    </span>
-                    {currentStep.title}
-                  </h3>
-                  <p className="text-xs sm:text-base leading-relaxed text-muted-foreground max-w-xl">
-                    {currentStep.description}
-                  </p>
-                </div>
-
-                {/* Highlights Checklist */}
-                <ul className="space-y-2 pt-1">
-                  {currentStep.highlights.map((highlight) => (
-                    <li key={highlight} className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-foreground">
-                      <span className="flex size-4.5 sm:size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        <Check className="size-3 sm:size-3.5" />
+          <div className="relative px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 flex-1 flex flex-col justify-between overflow-hidden bg-card/20">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={currentStep.id}
+                custom={direction}
+                variants={useConstrainedMotion ? undefined : stepVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.26, ease: "easeOut" }}
+                className="grid gap-6 sm:gap-8 lg:grid-cols-12 items-center flex-1 w-full"
+              >
+                {/* Left Details Column */}
+                <div className="space-y-4 sm:space-y-5 lg:col-span-7 flex flex-col justify-between h-full">
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                        Step {currentStep.stepNumber} of 05
                       </span>
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        {currentStep.subtitle}
+                      </span>
+                    </div>
 
-                {/* Navigation Buttons */}
-                <div className="flex items-center gap-3 pt-2 sm:pt-3">
-                  <button
-                    type="button"
-                    disabled={activeStep === 0}
-                    onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-card hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-background/80 disabled:hover:border-border/80"
-                  >
-                    <ChevronLeft className="size-4" /> Previous
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveStep((prev) => (prev + 1) % WORKFLOW_STEPS.length)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {activeStep === WORKFLOW_STEPS.length - 1 ? "Restart Tour" : "Next Step"}{" "}
-                    <ChevronRight className="size-4" />
-                  </button>
-                </div>
-              </div>
+                    <div className="space-y-1.5">
+                      <h3 className="text-xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-3">
+                        <span className="flex size-8 sm:size-9 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/20 shrink-0">
+                          <StepIcon className="size-4 sm:size-5" />
+                        </span>
+                        {currentStep.title}
+                      </h3>
+                      <p className="text-xs sm:text-base leading-relaxed text-muted-foreground max-w-xl">
+                        {currentStep.description}
+                      </p>
+                    </div>
 
-              {/* Right Visual Demo Window */}
-              <div className="lg:col-span-5">
-                <div className="relative rounded-2xl border border-border/60 bg-background/50 p-2 sm:p-4 shadow-inner">
-                  {currentStep.visualDemo}
+                    {/* Highlights Checklist */}
+                    <ul className="space-y-2 pt-1">
+                      {currentStep.highlights.map((highlight) => (
+                        <li key={highlight} className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-foreground">
+                          <span className="flex size-4.5 sm:size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <Check className="size-3 sm:size-3.5" />
+                          </span>
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Navigation Buttons */}
+                  <div className="flex items-center gap-3 pt-3">
+                    <button
+                      type="button"
+                      disabled={activeStep === 0}
+                      onClick={() => handleStepSelect(Math.max(0, activeStep - 1))}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-card hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-background/80 disabled:hover:border-border/80"
+                    >
+                      <ChevronLeft className="size-4" /> Previous
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStepSelect((activeStep + 1) % WORKFLOW_STEPS.length)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {activeStep === WORKFLOW_STEPS.length - 1 ? "Restart Tour" : "Next Step"}{" "}
+                      <ChevronRight className="size-4" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
+
+                {/* Right Visual Demo Window */}
+                <div className="lg:col-span-5 flex flex-col justify-center h-full">
+                  <div className="relative rounded-2xl border border-border/60 bg-background/60 p-3 sm:p-4 shadow-inner flex flex-col justify-center h-full">
+                    {currentStep.visualDemo}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

@@ -6,6 +6,13 @@ describe("processing engine", () => {
   it("normalizes aliases deterministically", () => expect(mappings).toEqual([
     { source: "Customer Name", destination: "name" }, { source: "Mobile Number", destination: "mobile" }, { source: "Email Address", destination: "email" }, { source: "Remarks", destination: "notes" },
   ]));
+  it("does not treat campaign names as source platform mappings", () => {
+    const suggestions = deterministicMappings(["Campaign Name", "Platform", "FB", "Instagram"], DEFAULT_TEMPLATE.columns);
+    expect(suggestions).not.toContainEqual({ source: "Campaign Name", destination: "source" });
+    expect(suggestions).toContainEqual({ source: "Platform", destination: "source" });
+    expect(suggestions).toContainEqual({ source: "FB", destination: "source" });
+    expect(suggestions).toContainEqual({ source: "Instagram", destination: "source" });
+  });
   it("validates state transitions", () => {
     expect(transition("idle", "inspecting")).toBe("inspecting");
     expect(transition("failed", "processing")).toBe("processing");

@@ -11,7 +11,7 @@ export function TopAnnouncementBanner() {
 
   return (
     <div className="relative z-50 border-b border-primary/20 bg-gradient-to-r from-primary/10 via-indigo-500/10 to-emerald-500/10 text-foreground overflow-hidden">
-      <div className="w-full max-w-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 py-2 text-xs sm:text-sm font-medium min-w-0">
+      <div className="container-shell flex items-center justify-between gap-2 sm:gap-4 py-2 text-xs sm:text-sm font-medium min-w-0">
         <div className="flex flex-1 min-w-0 items-center justify-center gap-1.5 sm:gap-2 text-center">
           <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-primary shrink-0 border border-primary/20">
             <ShieldCheck className="size-3" /> 100% Private

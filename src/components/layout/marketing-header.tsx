@@ -19,7 +19,7 @@ export function MarketingHeader({ authenticated = false }: { authenticated?: boo
       className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-md"
     >
       <TopAnnouncementBanner />
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex h-16 sm:h-18 items-center justify-between gap-4">
+      <div className="container-shell flex h-16 sm:h-18 items-center justify-between gap-4">
         {/* Leftmost Logo */}
         <Link href="/" aria-label="Bright CRM home" className="flex items-center shrink-0">
           <Brand />
@@ -38,7 +38,7 @@ export function MarketingHeader({ authenticated = false }: { authenticated?: boo
         <div className="hidden items-center gap-2 md:flex shrink-0">
           <ThemeToggle />
           {authenticated ? (
-            <Button asChild>
+            <Button asChild className="rounded-full font-bold px-5">
               <Link href="/dashboard">Dashboard</Link>
             </Button>
           ) : (
